@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대전 교육감 후보 맹수석 부동산 타이쿤 퀴즈</title>
+    
+    <!-- 카카오톡, 페이스북 SNS 공유 시 썸네일과 미리보기 텍스트가 예쁘게 출력되도록 하는 오픈 그래프 설정 -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="🏛️ 대전 교육감 후보 맹수석 부동산 타이쿤 퀴즈">
+    <meta property="og:description" content="선관위 재산공개서 데이터를 바탕으로 후보의 부동산 현황을 재미있는 퀴즈로 알아보세요!">
+    <meta property="og:image" content="https://heyactit-blip.github.io/mangstycoon/thumbnail.png">
+    <meta property="og:url" content="https://heyactit-blip.github.io/mangstycoon/">
+
+    <!-- Tailwind CSS (for modern UI layout and styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Pulse Animation for Map Pins */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .active-pin {
+            animation: pulse 1.8s infinite;
+            background-color: #ef4444 !important;
+            border-color: #ffffff !important;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen py-6 px-4 flex justify-center items-center">
+
+<div class="max-w-5xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white text-center">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">🏛️ 대전 교육감 맹수석 후보 부동산 타이쿤</h1>
+        <p class="text-blue-100 text-sm md:text-base mt-2">선관위 재산공개서 데이터를 바탕으로 후보의 부동산 현황을 퀴즈로 알아보세요!</p>
+    </div>
+
+    <!-- Main Game Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6" id="gameArea">
+        
+        <!-- Left Column: Interactive Map Visualizer (7 cols on lg) -->
+        <div class="lg:col-span-7 flex flex-col">
+            <div class="bg-slate-100 rounded-xl p-4 border border-slate-200 flex-1 flex flex-col relative min-h-[400px]">
+                <div class="absolute top-3 left-3 bg-slate-900/85 text-white text-xs font-semibold px-3 py-1.5 rounded-full z-10 shadow">
+                    📍 자산 위치 정보 지도 (대전·세종·충남)
+                </div>
+                
+                <!-- Virtual Interactive Map Area -->
+                <div class="flex-1 w-full bg-sky-50 rounded-lg relative overflow-hidden border border-slate-300 mt-4" id="mapCanvas">
+                    <!-- Major Region Labels (Decorative) -->
+                    <div class="absolute text-slate-400 font-extrabold text-3xl opacity-30 pointer-events-none top-[10%] left-[10%]">충청남도</div>
+                    <div class="absolute text-slate-400 font-extrabold text-3xl opacity-30 pointer-events-none top-[45%] left-[55%]">대전광역시</div>
+                    <div class="absolute text-slate-400 font-extrabold text-2xl opacity-30 pointer-events-none top-[22%] left-[45%]">세종시</div>
+
+                    <!-- Geumsan Mountain Decors -->
+                    <div class="absolute text-slate-300 pointer-events-none bottom-[10%] left-[45%] text-xs">⛰️ 서대산</div>
+                    <div class="absolute text-slate-300 pointer-events-none top-[15%] left-[5%] text-xs">⛰️ 오서산</div>
+
+                    <!-- Interactive Pin 1: Daejeon Dong-gu Gayeong-dong (대전 동구 가양동 주택) -->
+                    <div id="pin-gayeong" class="absolute w-5 h-5 bg-slate-400 border-2 border-white rounded-full transition-all duration-500 ease-out cursor-help shadow-md" style="top: 52%; left: 68%;">
+                        <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap transition-opacity">대전 가양동 주택</span>
+                    </div>
+
+                    <!-- Interactive Pin 2: Daejeon Jung-gu Seonhwa-dong (대전 중구 선화동 상가/도시형생활주택) -->
+                    <div id="pin-seonhwa" class="absolute w-5 h-5 bg-slate-400 border-2 border-white rounded-full transition-all duration-500 ease-out cursor-help shadow-md" style="top: 48%; left: 56%;">
+                        <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow opacity-0 pointer-events-none whitespace-nowrap transition-opacity">대전 선화동 건물군</span>
+                    </div>
+
+                    <!-- Interactive Pin 3: Chungnam Hongseong-gun (충남 홍성군 결성면 임야) -->
+                    <div id="pin-hongseong" class="absolute w-5 h-5 bg-slate-400 border-2 border-white rounded-full transition-all duration-500 ease-out cursor-help shadow-md" style="top: 22%; left: 16%;">
+                        <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow opacity-0 pointer-events-none whitespace-nowrap transition-opacity">충남 홍성군 임야</span>
+                    </div>
+
+                    <!-- Interactive Pin 4: Chungnam Gongju-si (충남 공주시 반포면 전) -->
+                    <div id="pin-gongju" class="absolute w-5 h-5 bg-slate-400 border-2 border-white rounded-full transition-all duration-500 ease-out cursor-help shadow-md" style="top: 42%; left: 32%;">
+                        <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow opacity-0 pointer-events-none whitespace-nowrap transition-opacity">충남 공주시 전(밭)</span>
+                    </div>
+
+                    <!-- Interactive Pin 5: Chungnam Geumsan-gun (충남 금산군 복수면 임야) -->
+                    <div id="pin-geumsan" class="absolute w-5 h-5 bg-slate-400 border-2 border-white rounded-full transition-all duration-500 ease-out cursor-help shadow-md" style="top: 78%; left: 62%;">
+                        <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow opacity-0 pointer-events-none whitespace-nowrap transition-opacity">충남 금산군 임야</span>
+                    </div>
+
+                    <!-- Interactive Pin 6: Sejong Naseong-dong (세종특별자치시 나성동 상가) -->
+                    <div id="pin-naseong" class="absolute w-5 h-5 bg-slate-400 border-2 border-white rounded-full transition-all duration-500 ease-out cursor-help shadow-md" style="top: 28%; left: 52%;">
+                        <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow opacity-0 pointer-events-none whitespace-nowrap transition-opacity">세종 나성동 상가</span>
+                    </div>
+                </div>
+                
+                <div class="text-[11px] text-slate-500 mt-2 text-center">
+                    ※ 퀴즈의 부동산 주소지에 해당할 때 지도 핀이 빨간색(<span class="inline-block w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>)으로 변경되며 깜빡입니다.
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Quiz Console (5 cols on lg) -->
+        <div class="lg:col-span-5 flex flex-col justify-between bg-slate-50 rounded-xl p-5 border border-slate-200">
+            <div>
+                <!-- Status Indicators -->
+                <div class="flex justify-between items-center pb-4 mb-4 border-b border-slate-200">
+                    <span id="quizStep" class="text-xs bg-indigo-100 text-indigo-800 font-bold px-3 py-1 rounded-full">라운드 1 / 5</span>
+                    <span id="scoreTracker" class="text-sm font-semibold text-slate-700">성공: 0 / 5</span>
+                </div>
+
+                <!-- Question -->
+                <div id="quizQuestion" class="text-base md:text-lg font-bold text-slate-800 leading-snug mb-5 min-h-[56px]">
+                    질문을 읽어오는 중입니다...
+                </div>
+
+                <!-- Answer Options -->
+                <div id="optionsGroup" class="flex flex-col gap-3">
+                    <!-- Dynamically Generated Option Buttons -->
+                </div>
+
+                <!-- Feedback Message -->
+                <div id="feedbackBox" class="mt-4 p-4 rounded-lg text-xs leading-relaxed border-l-4 hidden">
+                    <!-- Explanation details will go here -->
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="mt-6">
+                <button id="actionBtn" class="w-full bg-slate-950 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-all hover:bg-slate-800 active:scale-95 hidden" onclick="handleActionClick()">
+                    다음 라운드 진입 ➡️
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Final Scoreboard Screen (Hidden initially) -->
+    <div class="hidden p-10 text-center" id="resultArea">
+        <div class="max-w-md mx-auto">
+            <div class="text-7xl mb-4">🏆</div>
+            <h2 class="text-2xl font-black text-slate-800">모든 라운드를 클리어하셨습니다!</h2>
+            <p class="text-slate-500 text-sm mt-2 mb-6">대전광역시교육감 맹수석 후보의 부동산 신고 자산 내역을 완벽하게 학습하셨습니다.</p>
+            
+            <div class="bg-indigo-50 rounded-2xl p-6 border border-indigo-100 mb-6">
+                <span class="text-slate-500 text-sm block uppercase tracking-wider font-semibold">최종 퀴즈 점수</span>
+                <span id="finalScore" class="text-5xl font-extrabold text-indigo-600">5 / 5</span>
+                <span class="text-xs text-slate-400 block mt-2" id="scoreComment">정말 대단합니다! 공직자 자산 정보를 정확하게 이해하고 있습니다.</span>
+            </div>
+
+            <button class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-indigo-700 transition" onclick="resetGame()">
+                다시 처음부터 도전하기 🔄
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer Meta -->
+    <div class="bg-slate-100 px-6 py-4 text-[11px] text-slate-500 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2">
+        <span>📂 출처: 대한민국 중앙선거관리위원회 후보자 재산 신고사항</span>
+        <span>정확성 기반 선거 정보 공공 교육 게임</span>
+    </div>
+</div>
+
+<script>
+    // Exact structured data matching the uploaded document details
+    const dataset = [
+        {
+            question: "Q1. 맹수석 후보 부부가 공동 소유하고 있는 '대전시 동구 가양동 단독주택'의 전체 신고 합산액은 얼마일까요?",
+            options: [
+                "346,500천 원 (약 3억 4,650만 원)",
+                "500,000천 원 (약 5억 원)",
+                "693,000천 원 (약 6억 9,300만 원)"
+            ],
+            answerIndex: 2,
+            explanation: "💡 정확한 팩트: 대전 동구 가양동 단독주택(건물 715.86㎡, 대지 273.03㎡)은 부부가 반씩 소유하고 있습니다. 본인 명의 3억 4,650만 원, 배우자 명의 3억 4,650만 원으로 각각 등재되어 합치면 약 6억 9,300만 원입니다.",
+            pins: ["pin-gayeong"]
+        },
+        {
+            question: "Q2. 맹수석 후보 본인 명의 부동산 건물 자산 중에서 '단일 가액 기준'으로 가장 고가의 상가 건물은 어디에 있을까요?",
+            options: [
+                "대전시 동구 가양동 상가",
+                "대전시 중구 선화동 상가 (8억 1,308만 원 상당)",
+                "세종특별자치시 나성동 상가"
+            ],
+            answerIndex: 1,
+            explanation: "💡 정확한 팩트: 맹 후보는 선화동 대지 702.5㎡ 위 건물 중 가액 813,084천 원(8억 1,308만 원)에 달하는 큰 규모의 상가 건물 지분을 단독 명의로 소유하고 있어 소유 건물 중 최고 가치입니다.",
+            pins: ["pin-seonhwa"]
+        },
+        {
+            question: "Q3. 다음 중 맹수석 후보가 보유한 임야 및 전(밭) 등의 '토지 자산'이 위치하지 않은 지역은 어디일까요?",
+            options: [
+                "충남 홍성군 결성면 성호리",
+                "충남 금산군 복수면 신대리",
+                "대전시 유성구 죽동"
+            ],
+            answerIndex: 2,
+            explanation: "💡 정확한 팩트: 토지 자산은 홍성군(임야), 금산군(임야), 공주시(밭)에만 분포하고 있으며 대전 유성구 죽동에는 토지가 아닌 '상가 건물(가액 213,200천 원)'을 보유 중입니다.",
+            pins: ["pin-hongseong", "pin-geumsan", "pin-gongju"]
+        },
+        {
+            question: "Q4. [O/X] 본인 소유의 '충남 홍성군 임야'는 비고란에 '사실상소유(등기명의인 명의세는 당부)'라고 특별 기재되어 있습니다. 이 구절이 뜻하는 바는 무엇일까요?",
+            options: [
+                "종중(문중)의 선산을 본인 명의로만 등기해 둔 것이다.",
+                "가치가 0원이라 명의를 포기했다는 뜻이다."
+            ],
+            answerIndex: 0,
+            explanation: "💡 정확한 팩트: 공직 재산 비고란의 '사실상소유' 표시는 조상 대대로 물려받은 종중 선산 등을 맹 후보가 대표로 등기하여 세금을 대리 납부하고 있는 문중 자산임을 의미합니다.",
+            pins: ["pin-hongseong"]
+        },
+        {
+            question: "Q5. 맹수석 후보의 배우자가 집중적으로 소유하고 있는 대전 중구 선화동 소재 아파트(도시형 생활주택)는 총 몇 채일까요?",
+            options: [
+                "1채",
+                "2채",
+                "3채"
+            ],
+            answerIndex: 2,
+            explanation: "💡 정확한 팩트: 배우자 명의로 선화동에 전용면적 27.08㎡ 아파트 2채(각 1억 4,630만 원)와 49.49㎡ 아파트 1채(2억 4,622만 원)로 총 3채의 도시형 생활주택을 보유하고 있습니다.",
+            pins: ["pin-seonhwa"]
+        }
+    ];
+
+    let currentIdx = 0;
+    let correctCount = 0;
+    let userHasAnswered = false;
+
+    // Load quiz round setup
+    function startRound() {
+        userHasAnswered = false;
+        const currentData = dataset[currentIdx];
+
+        // UI update
+        document.getElementById("quizStep").innerText = `라운드 ${currentIdx + 1} / ${dataset.length}`;
+        document.getElementById("scoreTracker").innerText = `성공: ${correctCount} / ${dataset.length}`;
+        document.getElementById("quizQuestion").innerText = currentData.question;
+        document.getElementById("actionBtn").classList.add("hidden");
+        
+        const feedback = document.getElementById("feedbackBox");
+        feedback.className = "mt-4 p-4 rounded-lg text-xs leading-relaxed border-l-4 hidden";
+
+        // Generate options dynamically
+        const optionsGroup = document.getElementById("optionsGroup");
+        optionsGroup.innerHTML = "";
+        
+        currentData.options.forEach((optText, index) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition font-medium text-sm text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
+            btn.innerText = optText;
+            btn.onclick = () => selectOption(index, btn);
+            optionsGroup.appendChild(btn);
+        });
+
+        // Trigger interactive map pins highlighting
+        highlightMapPins(currentData.pins);
+    }
+
+    // Toggle CSS animations on matching geographic coordinates
+    function highlightMapPins(targetPinIds) {
+        // Clear previous state
+        const allPins = document.querySelectorAll("#mapCanvas > div[id^='pin-']");
+        allPins.forEach(p => {
+            p.classList.remove("active-pin");
+            // Hide tooltip labels inside map pins
+            const label = p.querySelector("span");
+            if(label) label.classList.add("opacity-0");
+        });
+
+        // Highlight active targets
+        targetPinIds.forEach(id => {
+            const target = document.getElementById(id);
+            if (target) {
+                target.classList.add("active-pin");
+                const label = target.querySelector("span");
+                if(label) label.classList.remove("opacity-0");
+            }
+        });
+    }
+
+    // Handle user input check
+    function selectOption(selectedIndex, btnElement) {
+        if (userHasAnswered) return;
+        userHasAnswered = true;
+
+        const currentData = dataset[currentIdx];
+        const allButtons = document.querySelectorAll("#optionsGroup > button");
+        const feedback = document.getElementById("feedbackBox");
+
+        // Format evaluation feedback
+        if (selectedIndex === currentData.answerIndex) {
+            btnElement.className = "w-full text-left p-4 rounded-xl border-2 border-green-500 bg-green-50 text-green-900 font-bold text-sm shadow-sm";
+            correctCount++;
+            document.getElementById("scoreTracker").innerText = `성공: ${correctCount} / ${dataset.length}`;
+            
+            feedback.classList.remove("hidden");
+            feedback.classList.add("bg-green-50", "border-green-500", "text-green-800");
+            feedback.innerHTML = `<p class="font-bold text-sm mb-1 text-green-900">✅ 정답입니다!</p>${currentData.explanation}`;
+        } else {
+            btnElement.className = "w-full text-left p-4 rounded-xl border-2 border-red-500 bg-red-50 text-red-900 font-bold text-sm shadow-sm";
+            
+            // Highlight correct one
+            allButtons[currentData.answerIndex].className = "w-full text-left p-4 rounded-xl border-2 border-green-500 bg-green-50 text-green-900 font-bold text-sm shadow-sm";
+
+            feedback.classList.remove("hidden");
+            feedback.classList.add("bg-red-50", "border-red-500", "text-red-800");
+            feedback.innerHTML = `<p class="font-bold text-sm mb-1 text-red-900">❌ 오답입니다.</p>${currentData.explanation}`;
+        }
+
+        // Show Next trigger
+        const actionBtn = document.getElementById("actionBtn");
+        actionBtn.classList.remove("hidden");
+        if (currentIdx === dataset.length - 1) {
+            actionBtn.innerText = "최종 결과 확인하기 📊";
+        } else {
+            actionBtn.innerText = "다음 라운드 진입 ➡️";
+        }
+    }
+
+    function handleActionClick() {
+        if (currentIdx < dataset.length - 1) {
+            currentIdx++;
+            startRound();
+        } else {
+            showResultDashboard();
+        }
+    }
+
+    function showResultDashboard() {
+        document.getElementById("gameArea").classList.add("hidden");
+        
+        const resultArea = document.getElementById("resultArea");
+        resultArea.classList.remove("hidden");
+
+        const finalScore = document.getElementById("finalScore");
+        const comment = document.getElementById("scoreComment");
+        
+        finalScore.innerText = `${correctCount} / ${dataset.length}`;
+        
+        if (correctCount === dataset.length) {
+            comment.innerText = "백점만점! 후보자의 모든 부동산 공직공개 정보를 정확히 파악했습니다.";
+        } else if (correctCount >= 3) {
+            comment.innerText = "대다수 항목을 정확히 이해하고 있습니다! 후보자 검증에 적합합니다.";
+        } else {
+            comment.innerText = "조금 헷갈리셨나요? 부동산 세부 명의와 지분율 등을 다시 확인해 보세요.";
+        }
+    }
+
+    function resetGame() {
+        currentIdx = 0;
+        correctCount = 0;
+        document.getElementById("resultArea").classList.add("hidden");
+        document.getElementById("gameArea").classList.remove("hidden");
+        startRound();
+    }
+
+    // Launch Game instantly
+    window.onload = function() {
+        startRound();
+    };
+</script>
+
+</body>
+</html>
